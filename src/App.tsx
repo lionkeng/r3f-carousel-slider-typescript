@@ -1,6 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense, lazy, useState, useCallback } from "react";
 import { WebGPURenderer } from "three/webgpu";
+import { Leva } from "leva";
 import { OverlayComponent } from "./components/OverlayComponent";
 import { UnsupportedBrowser } from "./components/UnsupportedBrowser";
 import { WebGPUErrorBoundary } from "./components/WebGPUErrorBoundary";
@@ -83,6 +84,7 @@ App: React.FC<AppProps> = ({ webGPUSupported }) => {
   // Render WebGPU-powered 3D experience
   return (
     <WebGPUErrorBoundary>
+      <Leva />
       <Canvas
         shadows
         camera={{ position: [0, 0, 12], fov: 45 }}
