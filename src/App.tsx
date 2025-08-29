@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, lazy, useState, useEffect, useCallback } from "react";
+import { Suspense, lazy, useState, useCallback } from "react";
 import { WebGPURenderer } from "three/webgpu";
 import { OverlayComponent } from "./components/OverlayComponent";
 import { UnsupportedBrowser } from "./components/UnsupportedBrowser";
@@ -10,49 +10,13 @@ import type { FrameLoop } from "./types";
 // Lazy load the Experience component
 const Experience = lazy(() => import("./components/Experience").then(module => ({ default: module.Experience })));
 
-// Simplified WebGPU validation for production compatibility
-const validateWebGPUSupport = async (): Promise<boolean> => {
-  if (!navigator.gpu) {
-    console.warn("WebGPU not available - enable in chrome://flags/#enable-unsafe-webgpu");
-    return false;
-  }
-  
-  try {
-    const adapter = await navigator.gpu.requestAdapter({
-      powerPreference: "high-performance",
-      forceFallbackAdapter: false
-    });
-    
-    if (!adapter) return false;
-    
-    const device = await adapter.requestDevice();
-    if (!device) return false;
-    
-    // Basic WebGPU context test instead of full Three.js renderer test
-    // This avoids production bundle issues with WebGPURenderer instantiation
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgpu');
-    
-    canvas.remove();
-    
-    // If we got here with a valid adapter, device, and context, WebGPU is working
-    return !!(context && adapter && device);
-  } catch (error) {
-    console.warn("WebGPU validation failed:", error);
-    return false;
-  }
-};
+interface AppProps {
+  webGPUSupported: boolean | null;
+}
 
-const App: React.FC = () => {
-  const [webGPUSupported, setWebGPUSupported] = useState<boolean | null>(null);
+const 
+App: React.FC<AppProps> = ({ webGPUSupported }) => {
   const [frameloop] = useState<FrameLoop>("always");
-
-  // Validate WebGPU support on mount
-  useEffect(() => {
-    validateWebGPUSupport().then(setWebGPUSupported).catch(() => {
-      setWebGPUSupported(false);
-    });
-  }, []);
 
   // WebGPU renderer factory function for R3F
   const createWebGPURenderer = useCallback((canvas: HTMLCanvasElement | OffscreenCanvas) => {
