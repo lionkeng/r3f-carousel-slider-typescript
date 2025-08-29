@@ -1,13 +1,39 @@
 import { useThree } from "@react-three/fiber";
-import { useControls } from "leva";
-import { Suspense } from "react";
-import * as THREE from "three";
-import { ImageCarousel } from "./ImageCarousel";
+import { Suspense, lazy } from "react";
+import { Color } from "three/webgpu";
+import type { CarouselControls } from "../types";
 
-export const Experience = () => {
+// Lazy load ImageCarousel for better code splitting
+const ImageCarousel = lazy(() => 
+  import("./ImageCarousel").then(module => ({ default: module.ImageCarousel }))
+);
+
+// Default controls that work in both dev and production
+const useCarouselControls = (): CarouselControls => {
+  // Return static default values to avoid hook violations
+  // Leva integration can be added later as a separate optional component
+  return {
+    radius: 4.5,
+    imageWidth: 1.9,
+    imageHeight: 1.4,
+    cornerRadius: 0.05,
+    bendAmount: 0.1,
+    backgroundColor: "#e2e2e2",
+    centerOpacity: 1.0,
+    adjacentOpacity: 0.9,
+    farOpacity: 0.8,
+    friction: 90,
+    wheelSensitivity: 100,
+    dragSensitivity: 300,
+    enableSnapping: true,
+  };
+};
+
+export const Experience: React.FC = () => {
   const { scene } = useThree();
+  const controls = useCarouselControls();
 
-  const sampleImages = [
+  const sampleImages: string[] = [
     "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=1000&fit=crop",
     "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=800&h=1000&fit=crop",
     "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&h=1000&fit=crop",
@@ -19,33 +45,8 @@ export const Experience = () => {
     "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800&h=1000&fit=crop",
   ];
 
-  const controls = useControls({
-    // Carousel settings
-    radius: { value: 4.5, min: 3, max: 12, step: 0.1 },
-
-    // Image settings
-    imageWidth: { value: 1.9, min: 1, max: 8, step: 0.1 },
-    imageHeight: { value: 1.4, min: 1, max: 10, step: 0.1 },
-
-    // Visual settings
-    cornerRadius: { value: 0.05, min: 0, max: 0.5, step: 0.01 },
-    bendAmount: { value: 0.1, min: 0, max: 2, step: 0.05 },
-    backgroundColor: "#e2e2e2",
-
-    // Opacity settings
-    centerOpacity: { value: 1.0, min: 0.1, max: 1.0, step: 0.05 },
-    adjacentOpacity: { value: 0.9, min: 0.1, max: 1.0, step: 0.05 },
-    farOpacity: { value: 0.8, min: 0.0, max: 1.0, step: 0.05 },
-
-    // Physics settings
-    friction: { value: 90, min: 80, max: 99, step: 1 },
-    wheelSensitivity: { value: 100, min: 1, max: 500, step: 5 },
-    dragSensitivity: { value: 300, min: 1, max: 1000, step: 10 },
-    enableSnapping: true,
-  });
-
   // Update scene background color
-  scene.background = new THREE.Color(controls.backgroundColor);
+  scene.background = new Color(controls.backgroundColor);
 
   return (
     <>
@@ -67,7 +68,7 @@ export const Experience = () => {
           centerOpacity={controls.centerOpacity}
           adjacentOpacity={controls.adjacentOpacity}
           farOpacity={controls.farOpacity}
-          friction={controls.friction / 100}
+          friction={(controls as any).friction / 100}
           wheelSensitivity={controls.wheelSensitivity}
           dragSensitivity={controls.dragSensitivity}
           enableSnapping={controls.enableSnapping}

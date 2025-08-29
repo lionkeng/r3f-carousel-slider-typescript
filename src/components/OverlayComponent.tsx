@@ -1,5 +1,8 @@
-export const OverlayComponent = () => {
-  const overlayStyle = {
+import React from 'react';
+import type { StyleObject } from '../types';
+
+export const OverlayComponent: React.FC = () => {
+  const overlayStyle: StyleObject = {
     position: 'fixed',
     top: 0,
     left: 0,
@@ -13,30 +16,26 @@ export const OverlayComponent = () => {
     background: 'linear-gradient(to right, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 20%, transparent 35%)'
   };
 
-  const logoContainerStyle = {
+  const logoContainerStyle: StyleObject = {
     position: 'absolute',
     top: '16px',
     left: '16px',
     opacity: 0,
     animation: 'fadeInDown 0.8s ease-out 0.2s forwards',
-    '@media (min-width: 768px)': {
-      top: '32px',
-      left: '56px'
-    }
   };
 
-  const logoLinkStyle = {
+  const logoLinkStyle: StyleObject = {
     pointerEvents: 'auto',
     userSelect: 'none'
   };
 
-  const logoImageStyle = {
+  const logoImageStyle: StyleObject = {
     width: '80px',
     height: '80px',
     objectFit: 'contain'
   };
 
-  const bottomTextContainerStyle = {
+  const bottomTextContainerStyle: StyleObject = {
     position: 'absolute',
     bottom: '32px',
     left: '16px',
@@ -46,18 +45,15 @@ export const OverlayComponent = () => {
     animationDelay: '1.5s',
     animation: 'fadeInDown 0.8s ease-out 1.5s forwards',
     opacity: 0,
-    '@media (min-width: 768px)': {
-      left: '56px'
-    }
   };
 
-  const lineStyle = {
+  const lineStyle: StyleObject = {
     width: '80px',
     height: '1px',
     backgroundColor: 'rgba(255, 255, 255, 0.6)'
   };
 
-  const bottomTextLinkStyle = {
+  const bottomTextLinkStyle: StyleObject = {
     color: 'rgba(255, 255, 255, 0.6)',
     fontSize: '14px',
     pointerEvents: 'auto',
@@ -66,7 +62,6 @@ export const OverlayComponent = () => {
     transition: 'color 0.2s ease-in-out'
   };
 
-  // Add keyframes for animations
   const keyframes = `
     @keyframes fadeInDown {
       from {
