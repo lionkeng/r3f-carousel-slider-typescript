@@ -1,5 +1,5 @@
-import React from 'react';
-import type { StyleObject } from '../types';
+import React from 'react'
+import type { StyleObject } from '../types'
 
 export const OverlayComponent: React.FC = () => {
   const overlayStyle: StyleObject = {
@@ -13,8 +13,9 @@ export const OverlayComponent: React.FC = () => {
     alignItems: 'center',
     justifyContent: 'center',
     pointerEvents: 'none',
-    background: 'linear-gradient(to right, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 20%, transparent 35%)'
-  };
+    // background:
+    //   'linear-gradient(to right, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 20%, transparent 35%)',
+  }
 
   const logoContainerStyle: StyleObject = {
     position: 'absolute',
@@ -22,18 +23,18 @@ export const OverlayComponent: React.FC = () => {
     left: '16px',
     opacity: 0,
     animation: 'fadeInDown 0.8s ease-out 0.2s forwards',
-  };
+  }
 
   const logoLinkStyle: StyleObject = {
     pointerEvents: 'auto',
-    userSelect: 'none'
-  };
+    userSelect: 'none',
+  }
 
   const logoImageStyle: StyleObject = {
-    width: '80px',
+    width: '160px',
     height: '80px',
-    objectFit: 'contain'
-  };
+    objectFit: 'contain',
+  }
 
   const bottomTextContainerStyle: StyleObject = {
     position: 'absolute',
@@ -45,13 +46,13 @@ export const OverlayComponent: React.FC = () => {
     animationDelay: '1.5s',
     animation: 'fadeInDown 0.8s ease-out 1.5s forwards',
     opacity: 0,
-  };
+  }
 
   const lineStyle: StyleObject = {
     width: '80px',
     height: '1px',
-    backgroundColor: 'rgba(255, 255, 255, 0.6)'
-  };
+    backgroundColor: 'rgba(255, 255, 255, 0.6)',
+  }
 
   const bottomTextLinkStyle: StyleObject = {
     color: 'rgba(255, 255, 255, 0.6)',
@@ -59,8 +60,8 @@ export const OverlayComponent: React.FC = () => {
     pointerEvents: 'auto',
     userSelect: 'none',
     textDecoration: 'none',
-    transition: 'color 0.2s ease-in-out'
-  };
+    transition: 'color 0.2s ease-in-out',
+  }
 
   const keyframes = `
     @keyframes fadeInDown {
@@ -73,7 +74,7 @@ export const OverlayComponent: React.FC = () => {
         transform: translateY(0);
       }
     }
-  `;
+  `
 
   return (
     <>
@@ -82,27 +83,24 @@ export const OverlayComponent: React.FC = () => {
         <div style={logoContainerStyle}>
           <a
             style={logoLinkStyle}
-            href="https://wawasensei.dev"
+            href="https://www.wendellfalls.com/"
             target="_blank"
             rel="noopener noreferrer"
           >
             <img
-              src="/images/wawasensei-white.png"
-              alt="Wawa Sensei logo"
+              src="https://www.wendellfalls.com/media/9622752/wendell-falls_by-newland-logo_black.svg?height=136&bgcolor=000"
+              alt="Wendell Falls logo"
               style={logoImageStyle}
             />
           </a>
         </div>
         <div style={bottomTextContainerStyle}>
           <div style={lineStyle}></div>
-          <a
-            href="https://wawasensei.dev/courses/react-three-fiber/"
-            style={bottomTextLinkStyle}
-          >
-            Learn Three.js & React Three Fiber
+          <a href="https://www.wendellfalls.com/" style={bottomTextLinkStyle}>
+            Wendell Falls
           </a>
         </div>
       </section>
     </>
-  );
-};
+  )
+}

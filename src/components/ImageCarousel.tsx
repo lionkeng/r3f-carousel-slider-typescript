@@ -24,9 +24,11 @@ import {
   vec4,
 } from "three/tsl";
 import { NodeMaterial } from "three/webgpu";
+import { TextSprite } from "./TextSprite";
 import type { 
   ImageCarouselProps, 
   ImagePlaneProps, 
+  ImageData,
   WheelEventHandler,
   MouseEventHandler,
   TouchEventHandler
@@ -36,7 +38,7 @@ import type {
 const ImagePlane = memo<ImagePlaneProps & {
   radius: number;
   currentIndex: number;
-  images: string[];
+  imageCount: number;
   imageWidth: number;
   imageHeight: number;
   cornerRadius: number;
@@ -44,20 +46,22 @@ const ImagePlane = memo<ImagePlaneProps & {
   centerOpacity: number;
   adjacentOpacity: number;
   farOpacity: number;
+  title?: string;
 }>(({ 
   texture: imageTexture, 
   index, 
   total,
   radius,
   currentIndex,
-  images,
+  imageCount,
   imageWidth,
   imageHeight,
   cornerRadius,
   bendAmount,
   centerOpacity,
   adjacentOpacity,
-  farOpacity
+  farOpacity,
+  title
 }) => {
   const meshRef = useRef<Mesh>(null);
   const angle = (index * Math.PI * 2) / total;
@@ -65,7 +69,7 @@ const ImagePlane = memo<ImagePlaneProps & {
   const z = Math.cos(angle) * radius;
 
   const getImagePosition = (): number => {
-    const totalImages = images.length;
+    const totalImages = imageCount;
     let distance = Math.abs(index - currentIndex);
 
     if (distance > totalImages / 2) {
@@ -80,6 +84,13 @@ const ImagePlane = memo<ImagePlaneProps & {
     if (position === 0) return centerOpacity;
     if (position === 1) return adjacentOpacity;
     return farOpacity;
+  };
+
+  const getTextOpacity = (): number => {
+    const position = getImagePosition();
+    if (position === 0) return 1.0;  // Center image: 100% opacity
+    if (position === 1) return 0.75; // Adjacent images: 75% opacity
+    return 0;  // All other images: 0% opacity
   };
 
   useFrame(() => {
@@ -121,14 +132,27 @@ const ImagePlane = memo<ImagePlaneProps & {
     return material;
   }, [imageTexture, cornerRadius, bendAmount, imageWidth, currentIndex]);
 
+  const opacity = getOpacity();
+  const textOpacity = getTextOpacity();
+
   return (
-    <mesh
-      ref={meshRef}
-      position={[x, 0, z]}
-      material={roundedCornersMaterial}
-    >
-      <planeGeometry args={[imageWidth, imageHeight, 32, 32]} />
-    </mesh>
+    <group position={[x, 0, z]}>
+      <mesh
+        ref={meshRef}
+        material={roundedCornersMaterial}
+      >
+        <planeGeometry args={[imageWidth, imageHeight, 32, 32]} />
+      </mesh>
+      {title && (
+        <TextSprite
+          text={title}
+          position={[0, -imageHeight / 2 - 0.35, -0.01]}
+          opacity={textOpacity}
+          width={imageWidth * 0.9}
+          bendAmount={bendAmount * -1} // Invert the bend direction
+        />
+      )}
+    </group>
   );
 });
 
@@ -149,6 +173,15 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
   dragSensitivity = 0.005,
   enableSnapping = true,
 }) => {
+  // Normalize images to ImageData format
+  const normalizedImages: ImageData[] = useMemo(() => {
+    return images.map((img) => {
+      if (typeof img === 'string') {
+        return { url: img, title: '' };
+      }
+      return img;
+    });
+  }, [images]);
   const groupRef = useRef<Group>(null);
   const { gl } = useThree();
   const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -163,14 +196,15 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
 
   // Pre-calculated animation constants
   const animationConstants = useMemo(() => ({
-    anglePerImage: (Math.PI * 2) / images.length,
+    anglePerImage: (Math.PI * 2) / normalizedImages.length,
     velocityThreshold: 0.002,
     snapSpeed: 0.15,
     twoPi: Math.PI * 2
-  }), [images.length]);
+  }), [normalizedImages.length]);
 
   // Load textures with proper SRGB color space
-  const textures = useLoader(TextureLoader, images, (loader) => {
+  const imageUrls = normalizedImages.map(img => img.url);
+  const textures = useLoader(TextureLoader, imageUrls, (loader) => {
     loader.crossOrigin = "anonymous";
   });
 
@@ -274,7 +308,7 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
         const normalizedAngle = ((currentAngle % twoPi) + twoPi) % twoPi;
 
         const imageFloat = normalizedAngle / anglePerImage;
-        const nearestImageIndex = Math.round(imageFloat) % images.length;
+        const nearestImageIndex = Math.round(imageFloat) % normalizedImages.length;
         const targetRotation = -(nearestImageIndex * anglePerImage);
 
         let bestTargetRotation = targetRotation;
@@ -321,7 +355,7 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
       // Update current index with pre-calculated values
       const currentAngle = -rotationRef.current;
       const normalizedAngle = ((currentAngle % twoPi) + twoPi) % twoPi;
-      const newIndex = Math.round(normalizedAngle / anglePerImage) % images.length;
+      const newIndex = Math.round(normalizedAngle / anglePerImage) % normalizedImages.length;
 
       if (newIndex !== currentIndex) {
         setCurrentIndex(newIndex);
@@ -329,19 +363,19 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
     }
   });
 
-  if (!images.length) return null;
+  if (!normalizedImages.length) return null;
 
   return (
     <group ref={groupRef}>
-      {images.map((image, index) => (
+      {normalizedImages.map((imageData, index) => (
         <ImagePlane
-          key={`${image}-${index}`}
+          key={`${imageData.url}-${index}`}
           texture={textures[index]}
           index={index}
-          total={images.length}
+          total={normalizedImages.length}
           radius={radius}
           currentIndex={currentIndex}
-          images={images}
+          imageCount={normalizedImages.length}
           imageWidth={imageWidth}
           imageHeight={imageHeight}
           cornerRadius={cornerRadius}
@@ -349,6 +383,7 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
           centerOpacity={centerOpacity}
           adjacentOpacity={adjacentOpacity}
           farOpacity={farOpacity}
+          title={imageData.title}
         />
       ))}
 

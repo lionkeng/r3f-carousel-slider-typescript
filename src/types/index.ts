@@ -1,9 +1,15 @@
 import { MutableRefObject } from 'react'
 import * as THREE from 'three/webgpu'
 
+// Image Data Interface
+export interface ImageData {
+  url: string
+  title: string
+}
+
 // Image Carousel Props
 export interface ImageCarouselProps {
-  images?: string[]
+  images?: string[] | ImageData[]
   radius?: number
   imageWidth?: number
   imageHeight?: number
